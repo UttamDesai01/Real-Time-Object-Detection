@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Webcam Detection</title>
+    <link rel="stylesheet" href="/static/webcam.css">
+    <style>
+      /* Hide scrollbar while keeping functionality */
+      ::-webkit-scrollbar { width: 0; height: 0; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: transparent; }
+      html { scrollbar-width: none; -ms-overflow-style: none; }
+      * { scrollbar-width: none; -ms-overflow-style: none; }
+    </style>
+    <style>
+        .video-wrapper {
+            position: relative;
+            display: inline-block;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 3px solid #555;
+            margin: 16px auto;
+            display: block;
+        }
+        #videoElement {
+            display: block;
+            width: 640px;
+            height: 480px;
+            background: #111;
+            object-fit: cover;
+        }
+        #canvasElement {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 640px;
+            height: 480px;
+            pointer-events: none;
+        }
+        #output {
+            text-align: center;
+            margin: 8px 0;
+            font-size: 13px;
+            color: #aaa;
+            min-height: 20px;
+        }
+        #detection-list {
+            text-align: center;
+            margin: 8px auto;
+            font-size: 14px;
+            max-width: 640px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 8px;
+            padding: 8px;
+            min-height: 30px;
+            color: #0f0;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Live Webcam Object Detection</h1>
+        <button id="theme-toggle">Toggle Light Theme</button>
+    </header>
+    <main>
+        <div class="video-wrapper" id="videoWrapper">
+            <video id="videoElement" autoplay playsinline muted></video>
+            <canvas id="canvasElement"></canvas>
+        </div>
+
+        <div id="controls">
+            <button id="startButton">Start Webcam</button>
+            <button id="stopButton" disabled>Stop Webcam</button>
+            <button id="recordButton" disabled>Start Recording</button>
+            <button id="stopRecordButton" disabled>Stop Recording &amp; Download</button>
+        </div>
+
+        <div id="output"></div>
+        <div id="detection-list">Waiting for webcam...</div>
+    </main>
+
+    <script src="/static/webcam.js"></script>
+</body>
+
+<footer style="background-color: #1E1E1E; color: #FEF9E1; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); margin-top: 2rem; width: 100%; box-sizing: border-box; position: relative; z-index: 100;">
+  <div style="flex: 1; text-align: center;">
+    <p style="margin: 0; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.3px;">&copy; 2026-27 🚀 YOLOv8n Real-Time Object Detection 🤖</p>
+  </div>
+  <div style="text-align: right; white-space: nowrap; font-size: 0.75rem;">
+    <p style="margin: 0; font-weight: 500;">✨ Made By LDRP Backbancher Student 👨‍🎓</p>
+  </div>
+</footer>
+
+</html>

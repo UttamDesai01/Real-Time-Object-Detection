@@ -1,0 +1,378 @@
+/* =============================================================================
+   FILE     : static/index.css
+   PURPOSE  : Stylesheet for the Home Page (index.html)
+   
+   DESIGN CHOICES:
+     - Dark theme by default (professional AI/tech aesthetic)
+     - Light theme toggle available via JavaScript
+     - CSS Custom Properties (variables) used for easy colour management
+     - Carousel layout: 3 cards (Image, Video, Webcam) with smooth transitions
+     - Responsive flexbox layout throughout
+   
+   SECTIONS IN THIS FILE:
+     1. CSS Variables (Design Tokens)
+     2. Body & Base Styles
+     3. Header
+     4. Card Carousel (main interaction area)
+     5. Carousel Navigation Buttons
+     6. Footer
+     7. Light Theme Overrides
+============================================================================= */
+
+
+/* =============================================================================
+   SECTION 1 — CSS CUSTOM PROPERTIES (Design Tokens / Variables)
+   Defined on :root so they are available globally across the entire page.
+   Change a value here and it updates everywhere automatically.
+============================================================================= */
+:root {
+    /* Dark theme colours */
+    --dark-bg             : #000000;   /* Page background */
+    --dark-secondary      : #1E1E1E;   /* Card & header background */
+    --dark-text-primary   : #FEF9E1;   /* Main text colour */
+    --dark-text-secondary : #E5D0AC;   /* Labels & muted text */
+
+    /* Light theme colours */
+    --light-bg            : #FEF9E1;
+    --light-secondary     : #E5D0AC;
+    --light-text-primary  : #000000;
+    --light-text-secondary: #6D2323;
+
+    /* Accent colour used for buttons */
+    --accent-color        : #E5D0AC;
+
+    /* Transition timing reused throughout — for smooth animations */
+    --transition-duration : 0.4s;
+    --animation-duration  : 0.4s;
+}
+
+
+/* =============================================================================
+   SECTION 2 — BODY & BASE STYLES
+   Flexbox column layout fills the full viewport height so the footer
+   always sticks to the bottom.
+============================================================================= */
+body {
+    font-family     : 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--dark-bg);
+    color           : var(--dark-text-primary);
+    margin          : 0;
+    padding         : 1rem 2rem;  /* Reduced from 3rem */
+    line-height     : 1.8;
+    display         : flex;
+    flex-direction  : column;
+    min-height      : 100vh;   /* Ensures footer runs to bottom of screen */
+    transition      : background-color var(--transition-duration),
+                      color           var(--transition-duration);
+    overflow-y      : auto;  /* Allow vertical scrolling */
+}
+
+
+/* =============================================================================
+   SECTION 3 — HEADER
+   Flexbox row distributes the title (left) and theme button (right).
+============================================================================= */
+header {
+    background-color: var(--dark-secondary);
+    color           : var(--dark-text-primary);
+    padding         : 1rem 1.5rem;  /* Reduced from 1.5rem 3rem */
+    display         : flex;
+    justify-content : space-between; /* Title left, button right */
+    align-items     : center;
+    margin-bottom   : 1rem;  /* Reduced from 3rem */
+    border-radius   : 10px;
+    box-shadow      : 0 4px 8px rgba(0, 0, 0, 0.5);
+    transition      : background-color var(--transition-duration),
+                      color           var(--transition-duration);
+}
+
+header h1 {
+    margin      : 0;
+    font-size   : 2.5rem;  /* Reduced from 2.5rem */
+    letter-spacing: 1px;
+}
+
+/* Theme toggle button inside the header */
+header button {
+    background-color: var(--accent-color);
+    color           : var(--dark-secondary);
+    border          : none;
+    padding         : 0.8rem 1.5rem;
+    cursor          : pointer;
+    border-radius   : 6px;
+    font-size       : 1.2rem;
+    font-weight     : bold;
+    transition      : background-color var(--transition-duration),
+                      color           var(--transition-duration);
+}
+
+header button:hover {
+    background-color: #D4B991;
+    color           : var(--dark-bg);
+}
+
+
+/* =============================================================================
+   SECTION 4 — CARD CAROUSEL
+   Shows 3 detection mode cards: Image, Video, Webcam.
+   The active card is centered and full-size.
+   Side cards are blurred, scaled down (0.7x), and offset left/right.
+   JavaScript changes data-index to animate the carousel.
+============================================================================= */
+main.detection-carousel {
+    display        : flex;
+    flex-direction : column;
+    gap            : 1.5rem;  /* Reduced from 3rem */
+    justify-content: center;
+    align-items    : center;
+    flex-grow      : 1;        /* Pushes footer to bottom */
+    position       : relative; /* Required for absolute card positioning */
+    overflow       : hidden;   /* Clips side cards that extend beyond viewport */
+    margin-bottom  : 0rem;   /* Reduced from 25px */
+}
+
+/* Base card style — blurred & semi-transparent by default (side cards) */
+.card {
+    background-color: var(--dark-secondary);
+    color           : var(--dark-text-primary);
+    border-radius   : 12px;
+    box-shadow      : 0 4px 8px rgba(0, 0, 0, 0.5);
+    padding         : 2rem;  /* Reduced from 2rem */
+    width           : 350px;   /* Reduced from 400px */
+    opacity         : 0.6;         /* Dimmed for non-active cards */
+    filter          : blur(5px);   /* Blurred for non-active cards */
+    transition      : opacity   var(--transition-duration),
+                      filter    var(--transition-duration),
+                      transform var(--transition-duration);
+    position        : absolute;    /* All 3 cards overlap in the same space */
+    cursor          : default;
+    pointer-events  : none;        /* Side cards don't accept clicks */
+}
+
+/* data-index="0" → Active / centre card (full size, no blur) */
+.card[data-index="0"] {
+    left           : 50%;
+    transform      : translateX(-50%) scale(1); /* Centred at full size */
+    opacity        : 1;
+    filter         : blur(0);
+    z-index        : 2;
+    pointer-events : auto;   /* Active card accepts clicks/interactions */
+}
+
+/* data-index="1" → Left side card (scaled down, pushed left) */
+.card[data-index="1"] {
+    left     : 50%;
+    transform: translateX(calc(-50% - 420px)) scale(0.7);
+}
+
+/* data-index="2" → Right side card (scaled down, pushed right) */
+.card[data-index="2"] {
+    left     : 50%;
+    transform: translateX(calc(-50% + 420px)) scale(0.7);
+}
+
+/* CSS classes applied by JavaScript when navigating the carousel */
+.card.shifted-left {
+    transform    : translateX(calc(-50% - 420px)) scale(0.7);
+    opacity      : 0.6;
+    filter       : blur(5px);
+    pointer-events: auto;
+}
+
+.card.shifted-right {
+    transform    : translateX(calc(-50% + 420px)) scale(0.7);
+    opacity      : 0.6;
+    filter       : blur(5px);
+    pointer-events: auto;
+}
+
+/* Highlighted active card after JavaScript navigation */
+.card.active {
+    transform    : translateX(-50%) scale(1.05); /* Slightly larger when active */
+    opacity      : 1;
+    filter       : blur(0);
+    z-index      : 2;
+    pointer-events: auto;
+}
+
+/* Card heading */
+.card h2 {
+    margin-top   : 0;
+    font-size    : 2.5rem;
+    margin-bottom: 2rem;
+    text-align   : center;
+}
+
+/* Form inside each card — flex column for vertical layout */
+.card form {
+    display       : flex;
+    flex-direction: column;
+    gap           : 1rem;   /* Vertical gap between form elements */
+}
+
+.card label {
+    font-size  : 1.1rem;
+    font-weight: bold;
+    color      : var(--dark-text-secondary);
+}
+
+/* File input styling */
+.card input[type="file"] {
+    padding         : 0.7rem;
+    border          : 1px solid var(--dark-text-secondary);
+    border-radius   : 6px;
+    background-color: var(--dark-bg);
+    color           : var(--dark-text-primary);
+    font-size       : 1rem;
+    cursor          : pointer;
+}
+
+/* Submit button & link-style button inside cards */
+.card button[type="submit"],
+.card p a.button {
+    background-color: var(--accent-color);
+    color           : var(--dark-secondary);
+    border          : none;
+    padding         : 1rem 2rem;
+    border-radius   : 10px;
+    cursor          : pointer;
+    font-size       : 1rem;
+    font-weight     : bold;
+    text-decoration : none;
+    text-align      : center;
+    box-shadow      : 0 4px 8px rgba(0, 0, 0, 0.5);
+    transition      : background-color var(--transition-duration),
+                      color           var(--transition-duration);
+}
+
+.card button[type="submit"]:hover,
+.card p a.button:hover {
+    background-color: #D4B991;
+    color           : var(--dark-bg);
+}
+
+.card p {
+    text-align : center;
+    margin-top : 1.5rem;
+}
+
+
+/* =============================================================================
+   SECTION 5 — CAROUSEL NAVIGATION BUTTONS (Previous / Next)
+============================================================================= */
+.carousel-navigation {
+    display        : flex;
+    justify-content: center;
+    gap            : 0.7rem;  /* Reduced from 1rem */
+    margin-bottom  : 1.5rem;  /* Reduced from 20px */
+    margin-top     : -0.8rem;  /* Move buttons up slightly */
+}
+
+.carousel-navigation button {
+    background-color: rgba(255, 255, 255, 0.1);
+    color           : rgba(255, 255, 255, 0.8);
+    border          : 1px solid rgba(255, 255, 255, 0.2);
+    padding         : 0.7rem 1.2rem;
+    border-radius   : 6px;
+    cursor          : pointer;
+    font-size       : 1rem;
+    font-weight     : bold;
+    transition      : background-color var(--transition-duration),
+                      color           var(--transition-duration),
+                      border-color    var(--transition-duration);
+}
+
+.carousel-navigation button:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    color           : white;
+    border-color    : white;
+}
+
+
+/* =============================================================================
+   SECTION 6 — FOOTER
+============================================================================= */
+footer {
+    background-color: var(--dark-secondary);
+    color           : var(--dark-text-secondary);
+    text-align      : center;
+    padding         : 2.5rem 2rem;
+    border-radius   : 10px 10px 0 0;
+    margin-top      : 0; 
+    box-shadow      : 0 -4px 8px rgba(0, 0, 0, 0.3);
+}
+
+footer p {
+    font-size: 0.9rem;
+}
+
+
+/* =============================================================================
+   SECTION 7 — LIGHT THEME OVERRIDES
+   Applied when JavaScript adds the 'light-theme' class to <body>.
+   All dark colours are swapped for the --light-* variables.
+============================================================================= */
+body.light-theme {
+    background-color: var(--light-bg);
+    color           : var(--light-text-primary);
+}
+
+body.light-theme header {
+    background-color: var(--light-secondary);
+    color           : var(--light-text-primary);
+}
+
+body.light-theme header button {
+    background-color: var(--light-text-secondary);
+    color           : var(--light-text-primary);
+}
+
+body.light-theme header button:hover {
+    background-color: #C1B396;
+    color           : var(--light-text-primary);
+}
+
+body.light-theme main.detection-carousel .card {
+    background-color: var(--light-secondary);
+    color           : var(--light-text-primary);
+    box-shadow      : 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+body.light-theme main.detection-carousel .card label {
+    color: var(--light-text-secondary);
+}
+
+body.light-theme main.detection-carousel .card input[type="file"] {
+    border-color    : var(--light-text-secondary);
+    background-color: var(--light-bg);
+    color           : var(--light-text-primary);
+}
+
+body.light-theme main.detection-carousel .card button[type="submit"],
+body.light-theme main.detection-carousel .card p a.button {
+    background-color: var(--light-text-secondary);
+    color           : var(--light-text-primary);
+}
+
+body.light-theme main.detection-carousel .card button[type="submit"]:hover,
+body.light-theme main.detection-carousel .card p a.button:hover {
+    background-color: #C1B396;
+    color           : var(--light-text-primary);
+}
+
+body.light-theme .carousel-navigation button {
+    background-color: var(--light-secondary);
+    color           : var(--light-text-primary);
+    border-color    : var(--light-secondary);
+}
+
+body.light-theme .carousel-navigation button:hover {
+    background-color: var(--light-text-secondary);
+    color           : var(--light-text-primary);
+    border-color    : var(--light-text-secondary);
+}
+
+body.light-theme footer {
+    background-color: var(--light-secondary);
+    color           : var(--light-text-secondary);
+}

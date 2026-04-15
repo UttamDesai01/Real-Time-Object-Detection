@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Real-Time Object Detection</title>
+    <link rel="stylesheet" href="/static/index.css" />
+    <style>
+      /* Hide scrollbar while keeping functionality */
+      ::-webkit-scrollbar { width: 0; height: 0; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: transparent; }
+      html { scrollbar-width: none; -ms-overflow-style: none; }
+      * { scrollbar-width: none; -ms-overflow-style: none; }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>Real-Time Object Detection</h1>
+      <button id="theme-toggle">Toggle Light Theme</button>
+    </header>
+
+    <main class="detection-carousel">
+
+      <!-- CARD 1: Image Detection -->
+      <div class="card" data-index="0">
+        <h2>Detect Objects in Image</h2>
+        <form method="POST" action="/upload_image" enctype="multipart/form-data">
+          <label for="image">Upload an image:</label>
+          <input type="file" id="image" name="image" title="Choose an image file to upload" required />
+          <button type="submit" class="button">🔍 Detect Objects in Image</button>
+        </form>
+      </div>
+
+      <!-- CARD 2: Video Detection -->
+      <div class="card" data-index="1">
+        <h2>Detect Objects in Video</h2>
+        <form method="POST" action="/upload_video" enctype="multipart/form-data">
+          <label for="video">Upload a video:</label>
+          <input type="file" id="video" name="video" title="Choose a video file to upload" required />
+          <button type="submit" class="button">🔍 Detect Objects in Video</button>
+        </form>
+      </div>
+
+      <!-- CARD 3: Live Webcam Detection -->
+      <div class="card" data-index="2">
+        <h2>Live Webcam Detection</h2>
+        <p><a href="/webcam" class="button">Start Detection</a></p>
+      </div>
+
+    </main>
+
+    <div class="carousel-navigation">
+      <button id="prev-card">Previous</button>
+      <button id="next-card">Next</button>
+    </div>
+
+    <footer style="background-color: #1E1E1E; color: #FEF9E1; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); margin-top: 2rem; width: 100%; box-sizing: border-box; position: relative; z-index: 100;">
+      <div style="flex: 1; text-align: center;">
+        <p style="margin: 0; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.3px;">&copy; 2026-27 🚀 YOLOv8n Real-Time Object Detection 🤖</p>
+      </div>
+      <div style="text-align: right; white-space: nowrap; font-size: 0.75rem;">
+        <p style="margin: 0; font-weight: 500;">✨ Made By LDRP Backbancher Student 👨‍🎓</p>
+      </div>
+    </footer>
+
+    <script src="/static/index.js"></script>
+  </body>
+</html>

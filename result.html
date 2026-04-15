@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection Results</title>
+    <link rel="stylesheet" href="/static/result.css">
+    <style>
+      /* Hide scrollbar while keeping functionality */
+      ::-webkit-scrollbar { width: 0; height: 0; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: transparent; }
+      html { scrollbar-width: none; -ms-overflow-style: none; }
+      * { scrollbar-width: none; -ms-overflow-style: none; }
+    </style>
+    <style>
+        .detection-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin: 16px 0 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+        }
+        .detection-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .detection-table thead tr {
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            color: #fff;
+            text-align: center;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .detection-table thead th {
+            padding: 12px 16px;
+            border: none;
+            white-space: nowrap;
+        }
+        .detection-table tbody tr {
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            transition: background 0.2s;
+        }
+        .detection-table tbody tr:nth-child(even) {
+            background: rgba(255,255,255,0.04);
+        }
+        .detection-table tbody tr:hover {
+            background: rgba(26,115,232,0.15);
+        }
+        .detection-table tbody td {
+            padding: 10px 16px;
+            text-align: center;
+            vertical-align: middle;
+            color: #e0e0e0;
+            border: none;
+        }
+        .label-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            background: rgba(26,115,232,0.25);
+            color: #90caf9;
+            border: 1px solid rgba(26,115,232,0.4);
+            letter-spacing: 0.03em;
+        }
+        .conf-cell { min-width: 130px; }
+        .conf-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .conf-bar-bg {
+            flex: 1;
+            height: 8px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .conf-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .conf-bar-fill.high   { background: linear-gradient(90deg, #43a047, #00c853); }
+        .conf-bar-fill.medium { background: linear-gradient(90deg, #fb8c00, #f57f17); }
+        .conf-bar-fill.low    { background: linear-gradient(90deg, #e53935, #b71c1c); }
+        .conf-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+            min-width: 46px;
+            text-align: right;
+        }
+        .box-coords {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #aaa;
+            white-space: nowrap;
+        }
+        .detection-summary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(26,115,232,0.18);
+            border: 1px solid rgba(26,115,232,0.35);
+            border-radius: 20px;
+            padding: 5px 16px;
+            font-size: 13px;
+            color: #90caf9;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        body.light-theme .detection-table tbody td  { color: #222; }
+        body.light-theme .detection-table tbody tr:nth-child(even) { background: rgba(0,0,0,0.04); }
+        body.light-theme .detection-table tbody tr:hover { background: rgba(26,115,232,0.08); }
+        body.light-theme .label-badge  { background: rgba(26,115,232,0.1); color: #1565c0; }
+        body.light-theme .conf-bar-bg  { background: rgba(0,0,0,0.1); }
+        body.light-theme .conf-text    { color: #222; }
+        body.light-theme .box-coords   { color: #555; }
+        body.light-theme .detection-summary { color: #1565c0; }
+    </style>
+</head>
+<body class="">
+<div class="container">
+    <header>
+        <h1>Detection Results</h1>
+        <button id="theme-toggle">Toggle Light Theme</button>
+    </header>
+
+    {% if input_type == 'image' %}
+        <h2>Image Detection Complete</h2>
+        {% if detected_image_bytes %}
+            <div style="text-align:center; margin:20px 0;">
+                <img src="data:image/jpeg;base64,{{ detected_image_bytes }}" alt="Detected Image" style="max-width:100%; border-radius:8px; margin-bottom:10px; display:block; margin-left:auto; margin-right:auto;">
+                <a href="data:image/jpeg;base64,{{ detected_image_bytes }}" download="{{ original_filename }}" class="button-style">⬇ Download Detected Image</a>
+            </div>
+        {% else %}
+            <p>No image to display.</p>
+        {% endif %}
+
+        {% if detection_details %}
+            <button class="detection-results-button" id="show-results-button">
+                📋 Show Detection Details ({{ detection_details | length }} objects)
+            </button>
+            <div class="detection-details-container" id="detection-details-container">
+                <h3>Detection Details</h3>
+                <div class="detection-summary">
+                    🏆 YOLOv8n detected <strong>&nbsp;{{ detection_details | length }}&nbsp;</strong> object(s)
+                </div>
+                <div class="detection-table-wrapper">
+                    <table class="detection-table" id="det-table-image">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Object Class</th>
+                                <th>Confidence</th>
+                                <th>Position (X, Y)</th>
+                                <th>Size (W x H)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for det in detection_details %}
+                            <tr>
+                                <td>{{ det.no }}</td>
+                                <td><span class="label-badge">{{ det.label }}</span></td>
+                                <td class="conf-cell">
+                                    <div class="conf-bar-wrap">
+                                        <div class="conf-bar-bg">
+                                            <div class="conf-bar-fill" data-conf="{{ det.confidence }}"></div>
+                                        </div>
+                                        <span class="conf-text">{{ det.confidence }}</span>
+                                    </div>
+                                </td>
+                                <td class="box-coords">({{ det.x }}, {{ det.y }})</td>
+                                <td class="box-coords">{{ det.w }} x {{ det.h }} px</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <button class="button-style download-details-button" onclick="downloadCSV()">
+                    ⬇ Download as CSV
+                </button>
+            </div>
+        {% else %}
+            <p>⚠️ No objects detected in this image.</p>
+        {% endif %}
+
+    {% elif input_type == 'video' %}
+        <h2>Video Detection Complete</h2>
+        {% if video_bytes %}
+            <div style="text-align:center; margin:20px 0;">
+                <a href="data:video/mp4;base64,{{ video_bytes }}" download="{{ original_filename.rsplit('.', 1)[0] }}_detected.mp4" class="button-style">⬇ Download Detected Video</a>
+            </div>
+        {% else %}
+            <p>No video to download.</p>
+        {% endif %}
+
+        {% if detection_details %}
+            <button class="detection-results-button" id="show-results-button">
+                📋 Show Detection Details ({{ detection_details | length }} entries)
+            </button>
+            <div class="detection-details-container" id="detection-details-container">
+                <div class="detection-table-wrapper">
+                    <table class="detection-table" id="det-table-video">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Object Class</th>
+                                <th>Confidence</th>
+                                <th>Position (X, Y)</th>
+                                <th>Size (W x H)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for det in detection_details %}
+                            <tr>
+                                <td>{{ det.no }}</td>
+                                <td><span class="label-badge">{{ det.label }}</span></td>
+                                <td class="conf-cell">
+                                    <div class="conf-bar-wrap">
+                                        <div class="conf-bar-bg">
+                                            <div class="conf-bar-fill" data-conf="{{ det.confidence }}"></div>
+                                        </div>
+                                        <span class="conf-text">{{ det.confidence }}</span>
+                                    </div>
+                                </td>
+                                <td class="box-coords">({{ det.x }}, {{ det.y }})</td>
+                                <td class="box-coords">{{ det.w }} x {{ det.h }} px</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <button class="button-style download-details-button" onclick="downloadCSV()">
+                    ⬇ Download as CSV
+                </button>
+            </div>
+        {% else %}
+            <p>⚠️ No detection details available.</p>
+        {% endif %}
+
+    {% elif input_type == 'webcam' %}
+        <h2>Webcam Detection Output</h2>
+        {% if video_bytes %}
+            <div style="text-align:center; margin:20px 0;">
+                <a href="data:video/mp4;base64,{{ video_bytes }}" download="webcam_detected.mp4" class="button-style">⬇ Download Webcam Output</a>
+            </div>
+        {% else %}
+            <p>No webcam output to display.</p>
+        {% endif %}
+
+        {% if detection_details %}
+            <button class="detection-results-button" id="show-results-button">
+                📋 Show Detection Details ({{ detection_details | length }} objects)
+            </button>
+            <div class="detection-details-container" id="detection-details-container">
+                <h3>Detection Details</h3>
+                <div class="detection-table-wrapper">
+                    <table class="detection-table" id="det-table-webcam">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Object Class</th>
+                                <th>Confidence</th>
+                                <th>Position (X, Y)</th>
+                                <th>Size (W x H)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for det in detection_details %}
+                            <tr>
+                                <td>{{ det.no }}</td>
+                                <td><span class="label-badge">{{ det.label }}</span></td>
+                                <td class="conf-cell">
+                                    <div class="conf-bar-wrap">
+                                        <div class="conf-bar-bg">
+                                            <div class="conf-bar-fill" data-conf="{{ det.confidence }}"></div>
+                                        </div>
+                                        <span class="conf-text">{{ det.confidence }}</span>
+                                    </div>
+                                </td>
+                                <td class="box-coords">({{ det.x }}, {{ det.y }})</td>
+                                <td class="box-coords">{{ det.w }} x {{ det.h }} px</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <button class="button-style download-details-button" onclick="downloadCSV()">
+                    ⬇ Download as CSV
+                </button>
+            </div>
+        {% endif %}
+
+    {% else %}
+        <h2>Detection Complete</h2>
+        <p>Please upload an image or video from the <a href="/">home page</a> to see results.</p>
+    {% endif %}
+
+    <br>
+    <a href="/" class="button-style">⬅ Go Back to Home</a>
+</div>
+<footer style="background-color: #1E1E1E; color: #FEF9E1; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); margin-top: 2rem; width: 90%; max-width: 960px; box-sizing: border-box; position: relative; z-index: 100;">
+  <div style="flex: 1; text-align: center;">
+    <p style="margin: 0; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.3px;">&copy; 2026-27 🚀 YOLOv8n Real-Time Object Detection 🤖</p>
+  </div>
+  <div style="text-align: right; white-space: nowrap; font-size: 0.75rem;">
+    <p style="margin: 0; font-weight: 500;">✨ Made By LDRP Backbancher Student 👨‍🎓</p>
+  </div>
+</footer>
+<script type="application/json" id="det-data">{{ detection_details | tojson if detection_details else '[]' }}</script>
+
+<script>
+    document.querySelectorAll('.conf-bar-fill').forEach(function(bar) {
+        var raw  = bar.getAttribute('data-conf') || '0%';
+        var pct  = parseFloat(raw.replace('%', ''));
+        bar.style.width = raw;
+        if (pct >= 70)      { bar.classList.add('high'); }
+        else if (pct >= 45) { bar.classList.add('medium'); }
+        else                { bar.classList.add('low'); }
+    });
+
+    var detectionData = [];
+    try {
+        var raw = document.getElementById('det-data');
+        if (raw) { detectionData = JSON.parse(raw.textContent || '[]'); }
+    } catch(e) { detectionData = []; }
+
+    function downloadCSV() {
+        if (!detectionData || detectionData.length === 0) {
+            alert('No detection data to export.');
+            return;
+        }
+        var headers = ['#', 'Object Class', 'Confidence', 'X', 'Y', 'Width', 'Height'];
+        var rows = detectionData.map(function(d) {
+            return [d.no, d.label, d.confidence, d.x, d.y, d.w, d.h];
+        });
+        var csv  = [headers].concat(rows).map(function(r) { return r.join(','); }).join('\n');
+        var blob = new Blob([csv], { type: 'text/csv' });
+        var url  = URL.createObjectURL(blob);
+        var a    = document.createElement('a');
+        a.href     = url;
+        a.download = 'detection_results.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+</script>
+
+<script src="/static/result.js"></script>
+</body>
+</html>

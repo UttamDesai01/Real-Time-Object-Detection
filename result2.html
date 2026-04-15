@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Detection Results</title>
+    <link rel="stylesheet" href="/static/result.css">
+    <style>
+      /* Hide scrollbar while keeping functionality */
+      ::-webkit-scrollbar { width: 0; height: 0; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: transparent; }
+      html { scrollbar-width: none; -ms-overflow-style: none; }
+      * { scrollbar-width: none; -ms-overflow-style: none; }
+    </style>
+</head>
+<body class="">
+<div class="container">
+    <header>
+        <h1>Detection Results</h1>
+        <button id="theme-toggle">Toggle Light Theme</button>
+    </header>
+
+    <h2>Video Detection Complete</h2>
+
+    {% if video_bytes %}
+        <div style="text-align: center; margin: 20px 0;">
+            <a href="data:video/mp4;base64,{{ video_bytes }}"
+               download="{{ original_filename.rsplit('.', 1)[0] }}_detected.mp4"
+               class="button-style">⬇ Download Detected Video</a>
+        </div>
+    {% else %}
+        <p>No video to download.</p>
+    {% endif %}
+
+    {% if detection_details %}
+        <button class="detection-results-button" id="show-results-button">Show Detection Details</button>
+        <div class="detection-details-container" id="detection-details-container">
+            <h3>Detection Details</h3>
+            <pre>{{ detection_details }}</pre>
+            <a href="data:text/plain;charset=utf-8,{{ detection_details | urlencode }}"
+               download="{{ original_filename.rsplit('.', 1)[0] }}_detection_results.txt"
+               class="button-style download-details-button">⬇ Download Detection Details</a>
+        </div>
+    {% else %}
+        <p>No detection details available.</p>
+    {% endif %}
+
+    <br>
+    <a href="/" class="button-style">← Go Back to Home</a>
+</div>
+<script src="/static/result.js"></script>
+
+<footer style="background-color: #1E1E1E; color: #FEF9E1; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); margin-top: 2rem; width: 90%; max-width: 960px; box-sizing: border-box; position: relative; z-index: 100;">
+  <div style="flex: 1; text-align: center;">
+    <p style="margin: 0; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.3px;">&copy; 2026-27 🚀 YOLOv8n Real-Time Object Detection 🤖</p>
+  </div>
+  <div style="text-align: right; white-space: nowrap; font-size: 0.75rem;">
+    <p style="margin: 0; font-weight: 500;">✨ Made By LDRP Backbancher Student 👨‍🎓</p>
+  </div>
+</footer>
+
+</body>
+</html>
